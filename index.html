@@ -183,6 +183,7 @@ audio{width:100%;margin-top:6px}
           <button class="btn doux mini" id="btnChronoReset">Remettre à zéro</button>
         </div>
         <div id="blocAudios" style="margin-top:10px"></div>
+        <p class="note">Pour la retranscription automatique : téléchargez l’audio et envoyez-le à Twin sur WhatsApp. Le texte revient prêt à importer ici.</p>
       </div>
 
       <div class="card no-print">
@@ -197,18 +198,31 @@ audio{width:100%;margin-top:6px}
 
       <div class="card">
         <h2>Retranscription</h2>
-        <p class="aide">Intégrale, en anonymisant les personnes et la structure. Sauvegarde automatique.</p>
+        <p class="aide">Intégrale, en anonymisant les personnes et la structure. Sauvegarde automatique ; la dictée et l’import remplissent ce champ.</p>
         <textarea id="champTranscription" style="min-height:260px" placeholder="I1 : …&#10;Chercheuse : …"></textarea>
         <div class="row" style="margin-top:10px">
+          <button class="btn doux mini" id="btnImporterTxt">Importer un texte</button>
           <button class="btn doux mini" id="btnExporterTxt">Exporter la retranscription</button>
           <button class="btn doux mini" id="btnApercuAnonyme">Aperçu anonymisé</button>
         </div>
+        <input type="file" id="fichierTxt" accept=".txt,.md,text/plain" style="display:none">
         <p class="note" id="compteurMots"></p>
       </div>
 
       <div class="card">
         <h2>Notes de terrain</h2>
         <textarea id="champNotes" placeholder="Ambiance, gestes, interruptions, ce que je ressens…"></textarea>
+      </div>
+      <div class="card">
+        <h2>Résumé de l’entretien</h2>
+        <p class="aide">Juste après l’entretien, notez ce qui ressort pour chaque thème. Le résumé se construit ensuite tout seul.</p>
+        <div id="blocResume"></div>
+        <label for="champSynthese">Synthèse en quelques lignes</label>
+        <textarea id="champSynthese" placeholder="Ce que cet entretien m’apprend, ce qui confirme ou déplace mes lectures…"></textarea>
+        <div class="row" style="margin-top:10px">
+          <button class="btn doux mini" id="btnApercuResume">Aperçu du résumé</button>
+          <button class="btn doux mini" id="btnExporterResume">Exporter le résumé</button>
+        </div>
       </div>
     </div>
   </section>
@@ -481,8 +495,36 @@ function ouvrirEntretien(id){
   document.getElementById("champNotes").value = i.notes||"";
   rendreConsentement(i);
   rendreAudios(i);
+  rendreResume(i);
+  document.getElementById("champSynthese").value = i.synthese||"";
   majCompteurMots();
   d.scrollIntoView({behavior:"smooth", block:"start"});
+}
+
+function rendreResume(i){
+  const zone = document.getElementById("blocResume");
+  i.resume = i.resume || {};
+  zone.innerHTML = etat.guide.themes.map(t=>
+    '<label>'+echapper(t.titre)+'</label><input type="text" data-res="'+t.id+'" value="'+echapper(i.resume[t.id]||"")+'" placeholder="Ce qui ressort…">'
+  ).join("");
+  zone.querySelectorAll("[data-res]").forEach(el=>el.oninput=()=>{
+    i.resume[el.dataset.res]=el.value; sauver();
+  });
+}
+
+function texteResume(i){
+  const masquer = etat.settings.anonymiser;
+  const lignes = [];
+  lignes.push("RÉSUMÉ D’ENTRETIEN — "+(i.code||""));
+  lignes.push((i.experience||"")+(i.date?" · "+i.date:"")+(i.heure?" à "+i.heure:""));
+  lignes.push("");
+  etat.guide.themes.forEach(t=>{
+    const v = (i.resume && i.resume[t.id]) || "";
+    if(v.trim()) lignes.push("• "+t.titre+" : "+(masquer?anonymiser(v):v).trim());
+  });
+  const synthese = (i.synthese||"").trim();
+  if(synthese){ lignes.push(""); lignes.push("SYNTHÈSE"); lignes.push(masquer?anonymiser(synthese):synthese); }
+  return lignes.join("\n");
 }
 
 function rendreConsentement(i){
@@ -522,6 +564,21 @@ document.getElementById("champNotes").addEventListener("input", (e)=>{
   const i = entretienActif(); if(!i) return;
   i.notes = e.target.value; sauver();
 });
+document.getElementById("champSynthese").addEventListener("input", (e)=>{
+  const i = entretienActif(); if(!i) return;
+  i.synthese = e.target.value; sauver();
+});
+document.getElementById("btnExporterResume").onclick = ()=>{
+  const i = entretienActif(); if(!i) return;
+  telecharger(new Blob([texteResume(i)], {type:"text/plain;charset=utf-8"}), nomFichier("resume-"+(i.code||"I1"),"txt"));
+  toast("Résumé exporté.");
+};
+document.getElementById("btnApercuResume").onclick = ()=>{
+  const i = entretienActif(); if(!i) return;
+  const w = window.open("", "_blank");
+  w.document.write('<meta charset="utf-8"><title>Résumé</title><body style="font-family:Georgia,serif;padding:34px;max-width:720px;margin:auto;line-height:1.7;color:#333"><pre style="white-space:pre-wrap;font-family:inherit">'+echapper(texteResume(i))+'</pre></body>');
+  w.document.close();
+};
 
 function majCompteurMots(){
   const t = document.getElementById("champTranscription").value.trim();
@@ -639,7 +696,7 @@ async function rendreAudios(i){
     const id = "au_"+a.id;
     return '<div class="ligne-audio"><div class="petit">'+new Date(a.date).toLocaleString("fr-FR")+' · '+formater(a.duree)+'</div>'+
       '<audio id="'+id+'" controls preload="none"></audio>'+
-      '<div class="row" style="margin-top:8px"><button class="btn doux mini" data-dl="'+a.id+'">Télécharger</button>'+
+      '<div class="row" style="margin-top:8px"><button class="btn doux mini" data-dl="'+a.id+'">Télécharger l’audio</button>'+
       '<button class="btn ghost mini" data-del="'+a.id+'" style="color:#B4576A">Supprimer</button></div></div>';
   }).join("");
   audios.forEach(a=>{
@@ -725,6 +782,23 @@ function nomFichier(base, ext){
   return base+"-"+d+"."+ext;
 }
 
+document.getElementById("btnImporterTxt").onclick = ()=> document.getElementById("fichierTxt").click();
+document.getElementById("fichierTxt").onchange = (e)=>{
+  const f = e.target.files[0]; if(!f) return;
+  const r = new FileReader();
+  r.onload = ()=>{
+    const i = entretienActif(); if(!i) return;
+    const champ = document.getElementById("champTranscription");
+    const existant = champ.value.trim();
+    const ajouter = existant ? confirm("Ajouter à la retranscription existante ? Choisissez Annuler pour la remplacer.") : true;
+    champ.value = (ajouter && existant) ? existant + "\n\n" + String(r.result).trim() : String(r.result).trim();
+    i.transcript = champ.value; sauver(); majCompteurMots();
+    toast("Retranscription importée.");
+  };
+  r.readAsText(f);
+  e.target.value = "";
+};
+
 document.getElementById("btnExporterTxt").onclick = ()=>{
   const i = entretienActif(); if(!i) return;
   const texte = construireFiche(i, etat.settings.anonymiser);
@@ -758,7 +832,9 @@ function construireFiche(i, masquer){
     "",
     "NOTES DE TERRAIN",
     "----------------",
-    notes || "(aucune)"
+    notes || "(aucune)",
+    "",
+    texteResume(i)
   ];
   return lignes.join("\n");
 }
