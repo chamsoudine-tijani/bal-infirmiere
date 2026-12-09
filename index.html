@@ -1,0 +1,921 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>BAL INFIRMIÈRE</title>
+<meta name="theme-color" content="#FDF3F4">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="BAL Infirmière">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{
+  --rose:#F8E4E8; --rose-fonce:#D9808F; --violet:#6F5E93; --violet-clair:#EEE7F6;
+  --menthe:#E1F2EC; --menthe-fonce:#5EA791; --creme:#FFFCF9; --texte:#3E3945; --doux:#8C8496;
+  --or:#F3D9C0; --ombre:0 10px 26px rgba(111,94,147,.10);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  color:var(--texte);
+  background:linear-gradient(180deg,#FDF3F4 0%,#FBF6FA 38%,#F3F9F6 100%);
+  min-height:100vh;padding-bottom:86px;font-size:16px;line-height:1.5;
+}
+header{
+  padding:18px 20px 14px;background:linear-gradient(135deg,#F9E6EA 0%,#F1E9F8 55%,#E6F4EE 100%);
+  border-bottom-left-radius:26px;border-bottom-right-radius:26px;box-shadow:var(--ombre);
+  position:relative;overflow:hidden;
+}
+header:after{content:"";position:absolute;width:150px;height:150px;border-radius:50%;
+  background:rgba(255,255,255,.45);right:-50px;top:-60px}
+.brand{display:flex;align-items:center;gap:12px;position:relative;z-index:1}
+.logo{width:44px;height:44px;border-radius:14px;background:#fff;display:grid;place-items:center;
+  box-shadow:0 6px 14px rgba(217,128,143,.22);flex:0 0 auto}
+h1{font-size:19px;margin:0;letter-spacing:.4px;font-weight:700}
+.sous-titre{margin:2px 0 0;font-size:13px;color:#7A6E8A}
+main{padding:18px 16px 10px;max-width:820px;margin:0 auto}
+.card{background:var(--creme);border-radius:20px;padding:16px 16px 14px;box-shadow:var(--ombre);
+  margin-bottom:14px;border:1px solid rgba(255,255,255,.8)}
+.card h2{font-size:16px;margin:0 0 4px;font-weight:700}
+.card p.aide{margin:0 0 12px;color:var(--doux);font-size:13.5px}
+.btn{
+  border:0;border-radius:14px;padding:12px 16px;font-size:15px;font-weight:600;
+  background:var(--violet);color:#fff;cursor:pointer;width:100%;box-shadow:0 6px 14px rgba(111,94,147,.22);
+}
+.btn:active{transform:translateY(1px)}
+.btn.doux{background:#fff;color:var(--violet);border:1.5px solid var(--violet-clair);box-shadow:none}
+.btn.rose{background:var(--rose-fonce);box-shadow:0 6px 14px rgba(217,128,143,.25)}
+.btn.vert{background:var(--menthe-fonce);box-shadow:0 6px 14px rgba(94,167,145,.22)}
+.btn.mini{width:auto;padding:8px 12px;font-size:13px;border-radius:11px}
+.btn.ghost{background:transparent;color:var(--doux);box-shadow:none;font-weight:500}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+label{display:block;font-size:13px;color:var(--doux);margin:10px 0 4px;font-weight:600}
+input[type=text],input[type=date],input[type=time],select,textarea{
+  width:100%;border:1.5px solid #EFE7F0;background:#fff;border-radius:12px;padding:11px 12px;
+  font-size:15px;color:var(--texte);font-family:inherit;outline:none
+}
+input:focus,select:focus,textarea:focus{border-color:#CDBFE0;box-shadow:0 0 0 3px rgba(111,94,147,.08)}
+textarea{min-height:110px;resize:vertical;line-height:1.55}
+.grille2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.check{display:flex;align-items:flex-start;gap:10px;background:#FBF7FB;border-radius:14px;padding:11px 12px;margin-bottom:8px;font-size:14px}
+.check input{margin-top:3px;width:18px;height:18px;accent-color:var(--violet)}
+nav.tabs{position:fixed;bottom:0;left:0;right:0;background:rgba(255,255,255,.94);backdrop-filter:blur(12px);
+  display:grid;grid-template-columns:repeat(4,1fr);padding:8px 6px calc(8px + env(safe-area-inset-bottom));
+  border-top:1px solid #F1E9F2;z-index:50}
+nav.tabs button{background:none;border:0;color:#A49CAD;font-size:11.5px;font-weight:600;display:flex;
+  flex-direction:column;align-items:center;gap:3px;padding:6px 2px;border-radius:12px;cursor:pointer}
+nav.tabs button.actif{color:var(--violet);background:var(--violet-clair)}
+nav.tabs svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.vue{display:none}
+.vue.actif{display:block}
+.badge{display:inline-block;font-size:11.5px;padding:3px 9px;border-radius:99px;background:var(--rose);color:#A85D6C;font-weight:600}
+.badge.vert{background:var(--menthe);color:#3F7F6D}
+.badge.violet{background:var(--violet-clair);color:#5E4E86}
+.entete-entretien{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.chrono{display:flex;align-items:center;gap:16px;margin:6px 0 12px}
+.anneau{width:96px;height:96px;border-radius:50%;background:conic-gradient(var(--rose-fonce) 0deg,#F3EBF4 0deg);
+  display:grid;place-items:center;flex:0 0 auto;transition:background .3s}
+.anneau .interieur{width:78px;height:78px;border-radius:50%;background:#fff;display:grid;place-items:center;font-weight:700;font-size:17px;letter-spacing:.5px}
+.chrono-txt{font-size:13px;color:var(--doux)}
+.pastille{width:10px;height:10px;border-radius:50%;background:#D9D2DE;display:inline-block;margin-right:6px}
+.pastille.on{background:#E4697B;box-shadow:0 0 0 4px rgba(228,105,123,.15);animation:pulse 1.6s infinite}
+@keyframes pulse{50%{opacity:.45}}
+.theme{border-left:4px solid var(--rose);padding-left:12px;margin:14px 0}
+.theme:nth-child(3n){border-color:#C9B7E6}
+.theme:nth-child(3n+1){border-color:#A8D6C7}
+.theme input.titre-theme{font-weight:700;font-size:15px;border:0;background:transparent;padding:4px 0}
+.question{margin:8px 0 4px}
+.question textarea{min-height:62px;font-size:14.5px}
+.relance textarea{min-height:48px;font-size:13.5px;background:#FBF9FC}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th,td{border:1px solid #EFE7F0;padding:6px;vertical-align:top}
+th{background:#FAF5FB;font-size:12.5px;color:#6B6178;text-align:left}
+td textarea{border:0;padding:4px;min-height:70px;background:transparent}
+th.theme-col{width:26%}
+.note{font-size:12.5px;color:var(--doux);margin:8px 0 0}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:96px;background:#4B4257;color:#fff;
+  padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .25s;z-index:90}
+.toast.visible{opacity:1}
+.petit{font-size:13px;color:var(--doux)}
+.liste-vide{text-align:center;color:var(--doux);font-size:14px;padding:18px 8px}
+audio{width:100%;margin-top:6px}
+.ligne-audio{background:#FBF7FB;border-radius:14px;padding:10px;margin-top:8px}
+.fiche-item{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px dashed #EFE7F0;font-size:14px}
+.fiche-item:last-child{border:0}
+.icone-ronde{width:34px;height:34px;border-radius:11px;background:var(--menthe);display:grid;place-items:center;flex:0 0 auto}
+@media (max-width:400px){ .grille2{grid-template-columns:1fr} }
+@media print{ nav.tabs,header .brand .logo,.no-print{display:none} body{background:#fff;padding:0} .card{box-shadow:none;border:1px solid #eee} }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <div class="logo">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#D9808F" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M20.8 5.6a5 5 0 0 0-7.1 0L12 7.3l-1.7-1.7a5 5 0 1 0-7.1 7.1l8.8 8.8 8.8-8.8a5 5 0 0 0 0-7.1z"/>
+        <path d="M8.5 12h2l1-2 1.5 4 1-2h2" stroke="#6F5E93"/>
+      </svg>
+    </div>
+    <div>
+      <h1>BAL INFIRMIÈRE</h1>
+      <p class="sous-titre">Enregistrer, transcrire, analyser — en douceur</p>
+    </div>
+  </div>
+</header>
+
+<main>
+  <!-- ENTRETIENS -->
+  <section id="vue-entretiens" class="vue actif">
+    <div class="card">
+      <h2>Mes entretiens</h2>
+      <p class="aide">Deux infirmières diplômées d'État, même service, non spécialisées en puériculture : une avec environ un an d'expérience en réanimation pédiatrique, une avec au moins cinq ans.</p>
+      <div id="listeEntretiens"></div>
+      <button class="btn" id="btnNouvelEntretien" style="margin-top:12px">Créer un entretien</button>
+    </div>
+
+    <div id="detailEntretien" style="display:none">
+      <div class="card">
+        <div class="entete-entretien">
+          <div>
+            <h2 id="detailCode">Entretien</h2>
+            <p class="petit" id="detailSousTitre" style="margin:2px 0 0"></p>
+          </div>
+          <button class="btn ghost mini no-print" id="btnFermerDetail">Fermer</button>
+        </div>
+        <div class="grille2">
+          <div><label for="champCode">Code</label><input type="text" id="champCode" placeholder="I1"></div>
+          <div><label for="champExperience">Expérience en réanimation pédiatrique</label>
+            <select id="champExperience">
+              <option>Environ 1 an</option>
+              <option>Au moins 5 ans</option>
+              <option>Autre</option>
+            </select>
+          </div>
+          <div><label for="champDate">Date</label><input type="date" id="champDate"></div>
+          <div><label for="champHeure">Heure</label><input type="time" id="champHeure"></div>
+        </div>
+        <label for="champLieu">Lieu</label>
+        <input type="text" id="champLieu" placeholder="Réanimation pédiatrique — pièce calme et fermée">
+        <label for="champService">Statut / service</label>
+        <input type="text" id="champService" placeholder="IDE, réanimation pédiatrique, non spécialisée en puériculture">
+      </div>
+
+      <div class="card no-print">
+        <h2>Avant de commencer</h2>
+        <p class="aide">À cocher avec l'infirmière, avant l'enregistrement.</p>
+        <div id="blocConsentement"></div>
+      </div>
+
+      <div class="card no-print">
+        <h2>Enregistrement</h2>
+        <p class="aide">Entretien semi-directif d'environ 45 minutes. L'audio reste sur cet appareil.</p>
+        <div class="chrono">
+          <div class="anneau" id="anneau"><div class="interieur" id="chronoTexte">00:00</div></div>
+          <div>
+            <div class="chrono-txt"><span class="pastille" id="pastilleRec"></span><span id="etatRec">Prêt à enregistrer</span></div>
+            <div class="chrono-txt" style="margin-top:6px" id="objectifTexte">Objectif 45 min</div>
+          </div>
+        </div>
+        <div class="row">
+          <button class="btn rose" id="btnRec" style="flex:1">Démarrer l'enregistrement</button>
+          <button class="btn doux mini" id="btnChronoReset">Remettre à zéro</button>
+        </div>
+        <div id="blocAudios" style="margin-top:10px"></div>
+      </div>
+
+      <div class="card no-print">
+        <h2>Dictée en direct <span class="badge violet" id="badgeDictee" style="display:none">en cours</span></h2>
+        <p class="aide">La dictée écrit au fil de l'entretien. Elle fonctionne sur Chrome, Edge ou Android ; sinon, retranscrivez à la main ci-dessous.</p>
+        <div class="row">
+          <button class="btn vert" id="btnDictee" style="flex:1">Démarrer la dictée</button>
+          <button class="btn doux mini" id="btnHorodatage">Horodater : oui</button>
+        </div>
+        <div class="petit" id="dicteeInterim" style="margin-top:8px;font-style:italic;min-height:18px"></div>
+      </div>
+
+      <div class="card">
+        <h2>Retranscription</h2>
+        <p class="aide">Intégrale, en anonymisant les personnes et la structure. Sauvegarde automatique.</p>
+        <textarea id="champTranscription" style="min-height:260px" placeholder="I1 : …&#10;Chercheuse : …"></textarea>
+        <div class="row" style="margin-top:10px">
+          <button class="btn doux mini" id="btnExporterTxt">Exporter la retranscription</button>
+          <button class="btn doux mini" id="btnApercuAnonyme">Aperçu anonymisé</button>
+        </div>
+        <p class="note" id="compteurMots"></p>
+      </div>
+
+      <div class="card">
+        <h2>Notes de terrain</h2>
+        <textarea id="champNotes" placeholder="Ambiance, gestes, interruptions, ce que je ressens…"></textarea>
+      </div>
+    </div>
+  </section>
+
+  <!-- GUIDE -->
+  <section id="vue-guide" class="vue">
+    <div class="card">
+      <h2>Guide d'entretien</h2>
+      <p class="aide">Construit à partir de la question de départ et de la recension des écrits. Questions ouvertes et relances.</p>
+      <div class="row">
+        <button class="btn doux mini" id="btnImprimerGuide">Imprimer la fiche</button>
+        <button class="btn doux mini" id="btnAjouterTheme">Ajouter un thème</button>
+      </div>
+    </div>
+    <div id="contenuGuide"></div>
+    <div class="card">
+      <h2>Déroulé de l'entretien</h2>
+      <div class="fiche-item"><span>Accueil, présentation des objectifs</span><span class="badge">5 min</span></div>
+      <div class="fiche-item"><span>Consentement écrit et accord d'enregistrement</span><span class="badge">5 min</span></div>
+      <div class="fiche-item"><span>Entretien semi-directif</span><span class="badge violet">30 min</span></div>
+      <div class="fiche-item"><span>Clôture, remerciements, éléments nouveaux</span><span class="badge vert">5 min</span></div>
+    </div>
+  </section>
+
+  <!-- ANALYSE -->
+  <section id="vue-analyse" class="vue">
+    <div class="card">
+      <h2>Analyse thématique</h2>
+      <p class="aide">Un thème par ligne, une colonne par infirmière. Comparer les propos, puis les confronter aux lectures.</p>
+      <div class="row">
+        <button class="btn doux mini" id="btnExporterCsv">Exporter le tableau</button>
+      </div>
+    </div>
+    <div class="card" style="overflow-x:auto">
+      <table id="tableAnalyse"></table>
+      <p class="note">Les thèmes reprennent votre guide. Les colonnes suivent vos entretiens.</p>
+    </div>
+    <div class="card">
+      <h2>Éléments nouveaux</h2>
+      <p class="aide">Ce qui n'était pas attendu, à garder pour la discussion.</p>
+      <textarea id="champEmergents" placeholder="Ce que je n'avais pas lu, ce qui déplace ma question…"></textarea>
+    </div>
+  </section>
+
+  <!-- SAUVEGARDE -->
+  <section id="vue-sauvegarde" class="vue">
+    <div class="card">
+      <h2>Données et confidentialité</h2>
+      <p class="aide">Tout reste sur cet appareil. Les noms à masquer sont remplacés à l'export.</p>
+      <label for="champNoms">Noms à anonymiser (un par ligne)</label>
+      <textarea id="champNoms" placeholder="Prénom de l'infirmière&#10;Nom du service&#10;Ville"></textarea>
+      <div class="check" style="margin-top:10px">
+        <input type="checkbox" id="champAnonymiser">
+        <label for="champAnonymiser" style="margin:0;font-size:14px;color:var(--texte);font-weight:500">Anonymiser automatiquement les exports</label>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Sauvegarde</h2>
+      <p class="aide">Une copie de sécurité, à conserver dans un dossier protégé de l'ordinateur.</p>
+      <div class="row">
+        <button class="btn doux mini" id="btnExportJson">Exporter tout</button>
+        <button class="btn doux mini" id="btnImportJson">Importer une sauvegarde</button>
+      </div>
+      <input type="file" id="fichierImport" accept="application/json" style="display:none">
+      <p class="note">Les fichiers audio ne sont pas inclus dans la sauvegarde : téléchargez-les depuis chaque entretien.</p>
+    </div>
+    <div class="card">
+      <h2>Repères de méthode</h2>
+      <div class="fiche-item"><span>Recherche qualitative à visée compréhensive</span></div>
+      <div class="fiche-item"><span>Deux entretiens semi-directifs, environ 45 min, en présentiel</span></div>
+      <div class="fiche-item"><span>Recrutement via le cadre de santé, guide non transmis à l'avance</span></div>
+      <div class="fiche-item"><span>Consentement écrit (lettre IFSI) et accord d'enregistrement</span></div>
+      <div class="fiche-item"><span>Retranscription intégrale et anonymisée, en annexe</span></div>
+      <div class="fiche-item"><span>Analyse thématique, comparaison des deux infirmières</span></div>
+      <p class="note">Références de votre travail : Bordet (2), HAS (7), Coats et coll. (13).</p>
+    </div>
+    <div class="card">
+      <h2>Réinitialiser</h2>
+      <p class="aide">Efface les entretiens, le guide modifié et les notes de cet appareil.</p>
+      <button class="btn ghost" id="btnReinit" style="color:#B4576A">Tout effacer</button>
+    </div>
+  </section>
+</main>
+
+<nav class="tabs no-print">
+  <button data-vue="entretiens" class="actif">
+    <svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3"/></svg>
+    Entretiens
+  </button>
+  <button data-vue="guide">
+    <svg viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H19v18H6.5A2.5 2.5 0 0 1 4 18.5z"/><path d="M8 8h7M8 12h7"/></svg>
+    Guide
+  </button>
+  <button data-vue="analyse">
+    <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M9 9v11M15 9v11"/></svg>
+    Analyse
+  </button>
+  <button data-vue="sauvegarde">
+    <svg viewBox="0 0 24 24"><path d="M12 3l7 4v6c0 4-3 6.5-7 8-4-1.5-7-4-7-8V7z"/><path d="M9.5 12l1.8 1.8 3.4-3.6"/></svg>
+    Données
+  </button>
+</nav>
+
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+const CLE = "bal_infirmiere_v1";
+
+function uid(){ return Math.random().toString(36).slice(2,9); }
+
+function guideParDefaut(){
+  return { themes: [
+    { id:"t1", titre:"S'installer dans la relation avec les parents", questions:[
+      { id:"q1", texte:"Pouvez-vous me raconter comment se passe, pour vous, l'arrivée d'un enfant et de ses parents en réanimation pédiatrique ?", relances:"Que faites-vous concrètement ? Que dites-vous ? Comment les parents réagissent-ils ?" }
+    ]},
+    { id:"t2", titre:"Le partenariat : quelle place pour les parents dans les soins", questions:[
+      { id:"q2", texte:"Quelle place les parents prennent-ils dans les soins de leur enfant ? Comment cela se décide-t-il ?", relances:"Qui propose ? Comment le parent est-il associé ? Que faites-vous lorsqu'il hésite ?" }
+    ]},
+    { id:"t3", titre:"Les freins et les ressources au quotidien", questions:[
+      { id:"q3", texte:"Qu'est-ce qui, dans votre quotidien, freine la participation des parents aux soins ?", relances:"Du côté des familles ? Du côté des soignants ? Et qu'est-ce qui, au contraire, la facilite ?" }
+    ]},
+    { id:"t4", titre:"Une prise en soin holistique de l'enfant", questions:[
+      { id:"q4", texte:"En quoi la présence et le partenariat avec les parents changent-ils votre façon de prendre soin de l'enfant dans sa globalité ?", relances:"Sur le confort, la douleur, le sommeil, l'alimentation, le développement ? Un exemple ?" }
+    ]},
+    { id:"t5", titre:"Formation initiale et apprentissage par l'observation", questions:[
+      { id:"q5", texte:"Qu'est-ce que votre formation initiale vous a apporté pour travailler avec les parents ?", relances:"Et sur le terrain, qu'avez-vous appris en observant les infirmières expérimentées ?" }
+    ]},
+    { id:"t6", titre:"Communication et besoins de formation", questions:[
+      { id:"q6", texte:"Dans quelles situations ressentez-vous un besoin de formation ou d'accompagnement pour communiquer avec les familles ?", relances:"Qu'est-ce qui vous manque ? Qu'est-ce qui vous aiderait ?" }
+    ]},
+    { id:"t7", titre:"Clôture et éléments nouveaux", questions:[
+      { id:"q7", texte:"Y a-t-il quelque chose d'important que nous n'avons pas abordé et que vous souhaiteriez ajouter ?", relances:"Un exemple auquel vous repensez ?" }
+    ]}
+  ]};
+}
+
+function etatInitial(){
+  return {
+    version:1,
+    settings:{ noms:"", anonymiser:true },
+    guide:guideParDefaut(),
+    interviews:[],
+    analysis:{},
+    emergents:"",
+    actif:null
+  };
+}
+
+let etat = charger();
+
+function charger(){
+  try{
+    const brut = localStorage.getItem(CLE);
+    if(!brut) return etatInitial();
+    const s = JSON.parse(brut);
+    const base = etatInitial();
+    return Object.assign(base, s, { guide: s.guide && s.guide.themes ? s.guide : base.guide, settings: Object.assign(base.settings, s.settings||{}) });
+  }catch(e){ return etatInitial(); }
+}
+let minuteurSave = null;
+function sauver(){
+  clearTimeout(minuteurSave);
+  minuteurSave = setTimeout(()=>{ try{ localStorage.setItem(CLE, JSON.stringify(etat)); }catch(e){ toast("Sauvegarde impossible : espace plein ?"); } }, 250);
+}
+
+function toast(msg){
+  const t = document.getElementById("toast");
+  t.textContent = msg; t.classList.add("visible");
+  clearTimeout(t._m); t._m = setTimeout(()=>t.classList.remove("visible"), 2600);
+}
+
+function echapper(s){
+  return (s||"").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c]));
+}
+
+function anonymiser(texte){
+  let out = texte || "";
+  const noms = (etat.settings.noms||"").split("\n").map(n=>n.trim()).filter(n=>n.length>1);
+  noms.forEach(n=>{
+    const re = new RegExp(n.replace(/[.*+?^${}()|[\]\\]/g,"\\$&"), "gi");
+    out = out.replace(re, "[nom masqué]");
+  });
+  return out;
+}
+
+function entretienActif(){ return etat.interviews.find(i=>i.id===etat.actif) || null; }
+
+/* ---------- Navigation ---------- */
+document.querySelectorAll("nav.tabs button").forEach(b=>{
+  b.addEventListener("click", ()=>{
+    document.querySelectorAll("nav.tabs button").forEach(x=>x.classList.remove("actif"));
+    document.querySelectorAll(".vue").forEach(v=>v.classList.remove("actif"));
+    b.classList.add("actif");
+    document.getElementById("vue-"+b.dataset.vue).classList.add("actif");
+    window.scrollTo({top:0,behavior:"smooth"});
+    if(b.dataset.vue==="analyse") rendreAnalyse();
+    if(b.dataset.vue==="guide") rendreGuide();
+    if(b.dataset.vue==="sauvegarde") rendreSauvegarde();
+  });
+});
+
+/* ---------- Entretiens ---------- */
+function rendreListe(){
+  const zone = document.getElementById("listeEntretiens");
+  if(!etat.interviews.length){
+    zone.innerHTML = '<div class="liste-vide">Aucun entretien pour l\'instant.<br>Commencez par créer le premier.</div>';
+    return;
+  }
+  zone.innerHTML = etat.interviews.map(i=>{
+    const coches = ["objectifs","lettre","enregistrement"].filter(k=>i.consent && i.consent[k]).length;
+    const pret = coches===3;
+    return '<div class="card" style="margin:10px 0 8px;box-shadow:none;border:1.5px solid #F3EBF4">'+
+      '<div class="entete-entretien"><div><strong>'+echapper(i.code||"Entretien")+'</strong>'+
+      '<div class="petit">'+echapper(i.experience||"")+(i.date?' · '+echapper(i.date):'')+'</div></div>'+
+      '<span class="badge '+(pret?"vert":"")+'">'+(pret?"consentement complet":"à préparer")+'</span></div>'+
+      '<div class="row" style="margin-top:10px">'+
+      '<button class="btn doux mini" data-ouvrir="'+i.id+'">Ouvrir</button>'+
+      '<button class="btn ghost mini" data-suppr="'+i.id+'" style="color:#B4576A">Supprimer</button>'+
+      '</div></div>';
+  }).join("");
+  zone.querySelectorAll("[data-ouvrir]").forEach(b=>b.onclick=()=>ouvrirEntretien(b.dataset.ouvrir));
+  zone.querySelectorAll("[data-suppr]").forEach(b=>b.onclick=()=>{
+    if(confirm("Supprimer cet entretien et son contenu ?")){
+      etat.interviews = etat.interviews.filter(x=>x.id!==b.dataset.suppr);
+      if(etat.actif===b.dataset.suppr) etat.actif=null;
+      sauver(); rendreListe(); document.getElementById("detailEntretien").style.display="none";
+    }
+  });
+}
+
+document.getElementById("btnNouvelEntretien").onclick = ()=>{
+  const n = etat.interviews.length;
+  const nouveau = {
+    id:uid(),
+    code: n===0 ? "I1" : "I"+(n+1),
+    experience: n===0 ? "Environ 1 an" : "Au moins 5 ans",
+    service:"Réanimation pédiatrique — IDE non spécialisée en puériculture",
+    date:new Date().toISOString().slice(0,10),
+    heure:"", lieu:"",
+    consent:{objectifs:false, lettre:false, enregistrement:false, retrait:false},
+    transcript:"", notes:""
+  };
+  etat.interviews.push(nouveau);
+  etat.actif = nouveau.id;
+  sauver(); rendreListe(); ouvrirEntretien(nouveau.id);
+};
+
+const CONSENT_LIBELLES = [
+  ["objectifs","Objectifs de l'entretien présentés"],
+  ["lettre","Lettre d'information et consentement écrit signés (lettre type IFSI)"],
+  ["enregistrement","Accord pour l'enregistrement audio"],
+  ["retrait","Information donnée : refus d'une question et arrêt possible à tout moment"]
+];
+
+function ouvrirEntretien(id){
+  etat.actif = id; sauver();
+  const i = entretienActif(); if(!i) return;
+  const d = document.getElementById("detailEntretien");
+  d.style.display = "block";
+  document.getElementById("detailCode").textContent = i.code || "Entretien";
+  document.getElementById("detailSousTitre").textContent = (i.experience||"") + (i.date ? " · " + i.date : "");
+  document.getElementById("champCode").value = i.code||"";
+  document.getElementById("champExperience").value = i.experience||"Environ 1 an";
+  document.getElementById("champDate").value = i.date||"";
+  document.getElementById("champHeure").value = i.heure||"";
+  document.getElementById("champLieu").value = i.lieu||"";
+  document.getElementById("champService").value = i.service||"";
+  document.getElementById("champTranscription").value = i.transcript||"";
+  document.getElementById("champNotes").value = i.notes||"";
+  rendreConsentement(i);
+  rendreAudios(i);
+  majCompteurMots();
+  d.scrollIntoView({behavior:"smooth", block:"start"});
+}
+
+function rendreConsentement(i){
+  const zone = document.getElementById("blocConsentement");
+  i.consent = i.consent || {};
+  zone.innerHTML = CONSENT_LIBELLES.map(([k,lib])=>
+    '<label class="check"><input type="checkbox" data-consent="'+k+'" '+(i.consent[k]?"checked":"")+'>'+
+    '<span>'+lib+'</span></label>').join("");
+  zone.querySelectorAll("[data-consent]").forEach(c=>{
+    c.onchange = ()=>{ i.consent[c.dataset.consent]=c.checked; sauver(); rendreListe(); };
+  });
+}
+
+document.getElementById("btnFermerDetail").onclick = ()=>{
+  document.getElementById("detailEntretien").style.display="none";
+  etat.actif=null; sauver();
+  document.getElementById("listeEntretiens").scrollIntoView({behavior:"smooth"});
+};
+
+["champCode","champExperience","champDate","champHeure","champLieu","champService"].forEach(id=>{
+  const el = document.getElementById(id);
+  el.addEventListener("input", ()=>{
+    const i = entretienActif(); if(!i) return;
+    const carte = {champCode:"code",champExperience:"experience",champDate:"date",champHeure:"heure",champLieu:"lieu",champService:"service"};
+    i[carte[id]] = el.value;
+    if(id==="champCode"){ document.getElementById("detailCode").textContent = el.value || "Entretien"; }
+    if(id==="champExperience"){ document.getElementById("detailSousTitre").textContent = el.value + (i.date?" · "+i.date:""); }
+    sauver(); rendreListe();
+  });
+});
+
+document.getElementById("champTranscription").addEventListener("input", (e)=>{
+  const i = entretienActif(); if(!i) return;
+  i.transcript = e.target.value; sauver(); majCompteurMots();
+});
+document.getElementById("champNotes").addEventListener("input", (e)=>{
+  const i = entretienActif(); if(!i) return;
+  i.notes = e.target.value; sauver();
+});
+
+function majCompteurMots(){
+  const t = document.getElementById("champTranscription").value.trim();
+  const mots = t ? t.split(/\s+/).length : 0;
+  document.getElementById("compteurMots").textContent = mots ? (mots + " mots · " + Math.round(mots/130) + " min de lecture") : "";
+}
+
+/* ---------- Enregistrement ---------- */
+let mediaRecorder=null, morceaux=[], debutRec=0, intervalChrono=null, dureeSecondes=0, veille=null;
+
+function formater(sec){
+  sec = Math.max(0, Math.round(sec));
+  const m = String(Math.floor(sec/60)).padStart(2,"0");
+  const s = String(sec%60).padStart(2,"0");
+  return m+":"+s;
+}
+
+function majChrono(){
+  const sec = dureeSecondes + (debutRec ? (Date.now()-debutRec)/1000 : 0);
+  document.getElementById("chronoTexte").textContent = formater(sec);
+  const deg = Math.min(360, (sec/2700)*360);
+  document.getElementById("anneau").style.background = "conic-gradient(var(--rose-fonce) "+deg+"deg,#F3EBF4 "+deg+"deg)";
+  if(sec>2700){ document.getElementById("objectifTexte").textContent = "Au-delà de 45 min — pensez à clôturer"; }
+}
+
+document.getElementById("btnRec").onclick = async ()=>{
+  if(mediaRecorder && mediaRecorder.state==="recording"){
+    mediaRecorder.stop(); return;
+  }
+  const i = entretienActif(); if(!i) return toast("Ouvrez d'abord un entretien.");
+  if(!navigator.mediaDevices || !window.MediaRecorder){
+    return toast("L'enregistrement n'est pas disponible sur ce navigateur. Utilisez le dictaphone du téléphone.");
+  }
+  try{
+    const flux = await navigator.mediaDevices.getUserMedia({audio:true});
+    const type = MediaRecorder.isTypeSupported("audio/webm;codecs=opus") ? "audio/webm;codecs=opus" : "";
+    mediaRecorder = type ? new MediaRecorder(flux,{mimeType:type}) : new MediaRecorder(flux);
+    morceaux = [];
+    mediaRecorder.ondataavailable = e => { if(e.data && e.data.size) morceaux.push(e.data); };
+    mediaRecorder.onstop = async ()=>{
+      flux.getTracks().forEach(t=>t.stop());
+      const blob = new Blob(morceaux, {type: mediaRecorder.mimeType || "audio/webm"});
+      const duree = dureeSecondes + (debutRec ? (Date.now()-debutRec)/1000 : 0);
+      debutRec = 0; dureeSecondes = duree;
+      clearInterval(intervalChrono); intervalChrono=null;
+      document.getElementById("btnRec").textContent = "Démarrer l'enregistrement";
+      document.getElementById("btnRec").classList.remove("vert"); document.getElementById("btnRec").classList.add("rose");
+      document.getElementById("pastilleRec").classList.remove("on");
+      document.getElementById("etatRec").textContent = "Enregistrement terminé";
+      if(veille && veille.release){ try{ veille.release(); }catch(e){} veille=null; }
+      await enregistrerAudio(i.id, blob, duree);
+      rendreAudios(entretienActif());
+      toast("Enregistrement conservé sur cet appareil.");
+    };
+    mediaRecorder.start(1000);
+    debutRec = Date.now();
+    document.getElementById("btnRec").textContent = "Arrêter et conserver";
+    document.getElementById("btnRec").classList.remove("rose"); document.getElementById("btnRec").classList.add("vert");
+    document.getElementById("pastilleRec").classList.add("on");
+    document.getElementById("etatRec").textContent = "Enregistrement en cours";
+    intervalChrono = setInterval(majChrono, 500);
+    majChrono();
+    if(navigator.wakeLock){ navigator.wakeLock.request("screen").then(w=>veille=w).catch(()=>{}); }
+  }catch(e){
+    toast("Micro inaccessible : autorisez le microphone dans le navigateur.");
+  }
+};
+
+document.getElementById("btnChronoReset").onclick = ()=>{
+  if(mediaRecorder && mediaRecorder.state==="recording") return toast("Arrêtez d'abord l'enregistrement.");
+  dureeSecondes=0; majChrono(); document.getElementById("etatRec").textContent="Prêt à enregistrer";
+  document.getElementById("objectifTexte").textContent="Objectif 45 min";
+};
+
+/* IndexedDB audio */
+function ouvrirBase(){
+  return new Promise((res,rej)=>{
+    const req = indexedDB.open("bal_infirmiere_audio", 1);
+    req.onupgradeneeded = ()=>{ const db=req.result; if(!db.objectStoreNames.contains("audios")) db.createObjectStore("audios",{keyPath:"id"}); };
+    req.onsuccess=()=>res(req.result); req.onerror=()=>rej(req.error);
+  });
+}
+async function enregistrerAudio(entretienId, blob, duree){
+  const db = await ouvrirBase();
+  return new Promise((res,rej)=>{
+    const tx = db.transaction("audios","readwrite");
+    tx.objectStore("audios").put({ id:uid(), entretienId, date:new Date().toISOString(), duree:Math.round(duree||0), blob });
+    tx.oncomplete=()=>res(); tx.onerror=()=>rej(tx.error);
+  });
+}
+async function listerAudios(entretienId){
+  const db = await ouvrirBase();
+  return new Promise((res,rej)=>{
+    const tx = db.transaction("audios","readonly");
+    const req = tx.objectStore("audios").getAll();
+    req.onsuccess=()=>res((req.result||[]).filter(a=>a.entretienId===entretienId));
+    req.onerror=()=>rej(req.error);
+  });
+}
+async function supprimerAudio(id){
+  const db = await ouvrirBase();
+  return new Promise((res,rej)=>{
+    const tx = db.transaction("audios","readwrite");
+    tx.objectStore("audios").delete(id);
+    tx.oncomplete=()=>res(); tx.onerror=()=>rej(tx.error);
+  });
+}
+
+async function rendreAudios(i){
+  const zone = document.getElementById("blocAudios");
+  if(!i){ zone.innerHTML=""; return; }
+  const audios = await listerAudios(i.id);
+  if(!audios.length){ zone.innerHTML = '<p class="note">Aucun enregistrement pour cet entretien.</p>'; return; }
+  zone.innerHTML = audios.map(a=>{
+    const id = "au_"+a.id;
+    return '<div class="ligne-audio"><div class="petit">'+new Date(a.date).toLocaleString("fr-FR")+' · '+formater(a.duree)+'</div>'+
+      '<audio id="'+id+'" controls preload="none"></audio>'+
+      '<div class="row" style="margin-top:8px"><button class="btn doux mini" data-dl="'+a.id+'">Télécharger</button>'+
+      '<button class="btn ghost mini" data-del="'+a.id+'" style="color:#B4576A">Supprimer</button></div></div>';
+  }).join("");
+  audios.forEach(a=>{
+    const el = document.getElementById("au_"+a.id);
+    if(el) el.src = URL.createObjectURL(a.blob);
+  });
+  zone.querySelectorAll("[data-dl]").forEach(b=>b.onclick=async ()=>{
+    const a = audios.find(x=>x.id===b.dataset.dl);
+    const ext = (a.blob.type||"").includes("mp4") ? "m4a" : "webm";
+    telecharger(a.blob, "entretien-"+(i.code||"audio")+"-"+a.id.slice(0,4)+"."+ext);
+  });
+  zone.querySelectorAll("[data-del]").forEach(b=>b.onclick=async ()=>{
+    if(confirm("Supprimer cet enregistrement ?")){ await supprimerAudio(b.dataset.del); rendreAudios(i); }
+  });
+}
+
+/* ---------- Dictée ---------- */
+let reconnaissance=null, dicteeActive=false, secondeDebutDictee=0, horodater=true;
+
+function dicteeDisponible(){ return !!(window.SpeechRecognition || window.webkitSpeechRecognition); }
+
+document.getElementById("btnHorodatage").onclick = (e)=>{
+  horodater = !horodater;
+  e.target.textContent = "Horodater : " + (horodater ? "oui" : "non");
+};
+
+document.getElementById("btnDictee").onclick = ()=>{
+  if(!dicteeDisponible()) return toast("La dictée n'est pas disponible ici. Retranscrivez à la main, ou utilisez Chrome sur Android.");
+  if(dicteeActive){ if(reconnaissance) reconnaissance.stop(); return; }
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  reconnaissance = new SR();
+  reconnaissance.lang = "fr-FR";
+  reconnaissance.continuous = true;
+  reconnaissance.interimResults = true;
+  const debut = Date.now();
+  reconnaissance.onresult = (ev)=>{
+    let final="", inter="";
+    for(let k=ev.resultIndex;k<ev.results.length;k++){
+      const r = ev.results[k];
+      if(r.isFinal) final += r[0].transcript; else inter += r[0].transcript;
+    }
+    const zone = document.getElementById("dicteeInterim");
+    zone.textContent = inter;
+    if(final.trim()){
+      const champ = document.getElementById("champTranscription");
+      const sec = Math.round((Date.now()-debut)/1000);
+      const prefixe = horodater ? "["+formater(sec)+"] " : "";
+      champ.value += (champ.value && !champ.value.endsWith("\n") ? "\n" : "") + prefixe + final.trim() + "\n";
+      const i = entretienActif(); if(i){ i.transcript = champ.value; sauver(); }
+      majCompteurMots();
+      zone.textContent = "";
+      champ.scrollTop = champ.scrollHeight;
+    }
+  };
+  reconnaissance.onerror = (ev)=>{
+    if(ev.error==="not-allowed") toast("Micro refusé pour la dictée.");
+    else if(ev.error!=="no-speech" && ev.error!=="aborted") toast("Dictée interrompue : "+ev.error);
+  };
+  reconnaissance.onend = ()=>{
+    if(dicteeActive){ try{ reconnaissance.start(); }catch(e){} }
+    else{
+      document.getElementById("badgeDictee").style.display="none";
+      document.getElementById("btnDictee").textContent="Démarrer la dictée";
+    }
+  };
+  dicteeActive = true;
+  try{ reconnaissance.start(); }catch(e){ dicteeActive=false; return toast("Impossible de démarrer la dictée."); }
+  document.getElementById("badgeDictee").style.display="inline-block";
+  document.getElementById("btnDictee").textContent="Arrêter la dictée";
+};
+
+/* ---------- Exports ---------- */
+function telecharger(blob, nom){
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = nom;
+  document.body.appendChild(a); a.click();
+  setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+}
+
+function nomFichier(base, ext){
+  const d = new Date().toISOString().slice(0,10);
+  return base+"-"+d+"."+ext;
+}
+
+document.getElementById("btnExporterTxt").onclick = ()=>{
+  const i = entretienActif(); if(!i) return;
+  const texte = construireFiche(i, etat.settings.anonymiser);
+  telecharger(new Blob([texte], {type:"text/plain;charset=utf-8"}), nomFichier("entretien-"+(i.code||"I1"),"txt"));
+  toast("Retranscription exportée.");
+};
+
+document.getElementById("btnApercuAnonyme").onclick = ()=>{
+  const i = entretienActif(); if(!i) return;
+  const apercu = anonymiser(i.transcript||"");
+  const w = window.open("", "_blank");
+  w.document.write('<meta charset="utf-8"><title>Aperçu anonymisé</title><body style="font-family:system-ui;padding:24px;line-height:1.6;max-width:760px;margin:auto"><h2>Aperçu anonymisé — '+echapper(i.code||"")+'</h2><pre style="white-space:pre-wrap;font-family:inherit">'+echapper(apercu||"(vide)")+'</pre></body>');
+  w.document.close();
+};
+
+function construireFiche(i, masquer){
+  const txt = masquer ? anonymiser(i.transcript||"") : (i.transcript||"");
+  const notes = masquer ? anonymiser(i.notes||"") : (i.notes||"");
+  const lignes = [
+    "ENTRETIEN — "+(i.code||""),
+    "Expérience en réanimation pédiatrique : "+(i.experience||""),
+    "Service : "+(i.service||""),
+    "Date : "+(i.date||"")+(i.heure?" à "+i.heure:""),
+    "Lieu : "+(i.lieu||""),
+    "Consentement : "+(i.consent && i.consent.lettre ? "lettre IFSI signée" : "à vérifier")+
+      (i.consent && i.consent.enregistrement ? " — accord d'enregistrement donné" : ""),
+    "",
+    "RETRANSCRIPTION",
+    "---------------",
+    txt || "(à compléter)",
+    "",
+    "NOTES DE TERRAIN",
+    "----------------",
+    notes || "(aucune)"
+  ];
+  return lignes.join("\n");
+}
+
+/* ---------- Guide ---------- */
+function rendreGuide(){
+  const zone = document.getElementById("contenuGuide");
+  zone.innerHTML = etat.guide.themes.map((t,ti)=>
+    '<div class="card">'+
+      '<div class="theme">'+
+        '<input class="titre-theme" data-theme="'+t.id+'" value="'+echapper(t.titre)+'">'+
+        t.questions.map((q,qi)=>
+          '<div class="question">'+
+            '<textarea data-question="'+t.id+'|'+q.id+'" placeholder="Question ouverte">'+echapper(q.texte)+'</textarea>'+
+            '<div class="relance"><textarea data-relance="'+t.id+'|'+q.id+'" placeholder="Relances">'+echapper(q.relances||"")+'</textarea></div>'+
+          '</div>').join("")+
+        '<div class="row" style="margin-top:8px">'+
+          '<button class="btn doux mini" data-addq="'+t.id+'">Ajouter une question</button>'+
+          (etat.guide.themes.length>1?'<button class="btn ghost mini" data-deltheme="'+t.id+'" style="color:#B4576A">Supprimer le thème</button>':'')+
+        '</div>'+
+      '</div>'+
+    '</div>').join("");
+  zone.querySelectorAll("[data-theme]").forEach(el=>el.oninput=()=>{
+    const t = etat.guide.themes.find(x=>x.id===el.dataset.theme); if(t){ t.titre=el.value; sauver(); }
+  });
+  zone.querySelectorAll("[data-question]").forEach(el=>el.oninput=()=>{
+    const [tid,qid]=el.dataset.question.split("|");
+    const t = etat.guide.themes.find(x=>x.id===tid); if(!t) return;
+    const q = t.questions.find(x=>x.id===qid); if(q){ q.texte=el.value; sauver(); }
+  });
+  zone.querySelectorAll("[data-relance]").forEach(el=>el.oninput=()=>{
+    const [tid,qid]=el.dataset.relance.split("|");
+    const t = etat.guide.themes.find(x=>x.id===tid); if(!t) return;
+    const q = t.questions.find(x=>x.id===qid); if(q){ q.relances=el.value; sauver(); }
+  });
+  zone.querySelectorAll("[data-addq]").forEach(b=>b.onclick=()=>{
+    const t = etat.guide.themes.find(x=>x.id===b.dataset.addq);
+    if(t){ t.questions.push({id:uid(), texte:"", relances:""}); sauver(); rendreGuide(); }
+  });
+  zone.querySelectorAll("[data-deltheme]").forEach(b=>b.onclick=()=>{
+    if(confirm("Supprimer ce thème et ses questions ?")){
+      etat.guide.themes = etat.guide.themes.filter(x=>x.id!==b.dataset.deltheme);
+      sauver(); rendreGuide();
+    }
+  });
+}
+
+document.getElementById("btnAjouterTheme").onclick = ()=>{
+  etat.guide.themes.push({id:uid(), titre:"Nouveau thème", questions:[{id:uid(), texte:"", relances:""}]});
+  sauver(); rendreGuide();
+};
+
+document.getElementById("btnImprimerGuide").onclick = ()=>{
+  const w = window.open("", "_blank");
+  const corps = etat.guide.themes.map(t=>
+    '<h3 style="margin:22px 0 6px;color:#6F5E93">'+echapper(t.titre)+'</h3>'+
+    t.questions.map(q=>'<p style="margin:6px 0 2px"><strong>'+echapper(q.texte)+'</strong></p>'+
+      (q.relances?'<p style="margin:0 0 8px;color:#666;font-size:13px">Relances : '+echapper(q.relances)+'</p>':'')).join("")
+  ).join("");
+  w.document.write('<meta charset="utf-8"><title>Guide d\'entretien</title>'+
+    '<body style="font-family:Georgia,serif;padding:34px;max-width:720px;margin:auto;line-height:1.6;color:#333">'+
+    '<h1 style="font-size:20px;letter-spacing:1px">GUIDE D\'ENTRETIEN — BAL INFIRMIÈRE</h1>'+
+    '<p style="color:#777;font-size:13px">Entretien semi-directif, environ 45 minutes. Recherche qualitative à visée compréhensive — réanimation pédiatrique.</p>'+
+    corps+'</body>');
+  w.document.close();
+  setTimeout(()=>w.print(), 400);
+};
+
+/* ---------- Analyse ---------- */
+function rendreAnalyse(){
+  const table = document.getElementById("tableAnalyse");
+  const cols = etat.interviews;
+  let html = '<thead><tr><th class="theme-col">Thème</th>';
+  if(!cols.length) html += '<th>Infirmière</th>';
+  cols.forEach(i=>html += '<th>'+echapper(i.code||"")+'<br><span style="font-weight:400;color:#9A92A5">'+echapper(i.experience||"")+'</span></th>');
+  html += '</tr></thead><tbody>';
+  etat.guide.themes.forEach(t=>{
+    html += '<tr><td style="background:#FBF7FB;font-weight:600">'+echapper(t.titre)+'</td>';
+    if(!cols.length){
+      html += '<td><textarea data-cell="'+t.id+'|" placeholder="Verbatims…"></textarea></td>';
+    }
+    cols.forEach(i=>{
+      const cle = t.id+"|"+i.id;
+      html += '<td><textarea data-cell="'+cle+'" placeholder="Verbatims…">'+echapper(etat.analysis[cle]||"")+'</textarea></td>';
+    });
+    html += '</tr>';
+  });
+  html += '</tbody>';
+  table.innerHTML = html;
+  table.querySelectorAll("[data-cell]").forEach(el=>el.oninput=()=>{
+    etat.analysis[el.dataset.cell] = el.value; sauver();
+  });
+}
+
+document.getElementById("btnExporterCsv").onclick = ()=>{
+  const cols = etat.interviews;
+  const lignes = [];
+  lignes.push(["Thème"].concat(cols.map(i=>i.code||"")).map(csvCase).join(";"));
+  etat.guide.themes.forEach(t=>{
+    lignes.push([t.titre].concat(cols.map(i=>anonymiser(etat.analysis[t.id+"|"+i.id]||""))).map(csvCase).join(";"));
+  });
+  telecharger(new Blob(["\ufeff"+lignes.join("\r\n")], {type:"text/csv;charset=utf-8"}), nomFichier("analyse-thematique","csv"));
+  toast("Tableau exporté.");
+};
+function csvCase(v){
+  const s = String(v==null?"":v).replace(/"/g,'""');
+  return '"'+s+'"';
+}
+
+document.getElementById("champEmergents").addEventListener("input",(e)=>{ etat.emergents=e.target.value; sauver(); });
+
+/* ---------- Sauvegarde ---------- */
+function rendreSauvegarde(){
+  document.getElementById("champNoms").value = etat.settings.noms||"";
+  document.getElementById("champAnonymiser").checked = !!etat.settings.anonymiser;
+}
+document.getElementById("champNoms").addEventListener("input",(e)=>{ etat.settings.noms=e.target.value; sauver(); });
+document.getElementById("champAnonymiser").addEventListener("change",(e)=>{ etat.settings.anonymiser=e.target.checked; sauver(); });
+
+document.getElementById("btnExportJson").onclick = ()=>{
+  telecharger(new Blob([JSON.stringify(etat,null,2)], {type:"application/json"}), nomFichier("bal-infirmiere-sauvegarde","json"));
+  toast("Sauvegarde exportée.");
+};
+document.getElementById("btnImportJson").onclick = ()=> document.getElementById("fichierImport").click();
+document.getElementById("fichierImport").onchange = (e)=>{
+  const f = e.target.files[0]; if(!f) return;
+  const r = new FileReader();
+  r.onload = ()=>{
+    try{
+      const data = JSON.parse(r.result);
+      if(!data.interviews || !data.guide) throw new Error("format");
+      etat = Object.assign(etatInitial(), data);
+      localStorage.setItem(CLE, JSON.stringify(etat));
+      rendreListe(); rendreGuide(); rendreAnalyse(); rendreSauvegarde();
+      toast("Sauvegarde restaurée.");
+    }catch(err){ toast("Fichier illisible."); }
+  };
+  r.readAsText(f);
+};
+
+document.getElementById("btnReinit").onclick = ()=>{
+  if(confirm("Effacer toutes les données de cet appareil ?")){
+    localStorage.removeItem(CLE);
+    etat = etatInitial();
+    rendreListe(); rendreGuide(); rendreAnalyse(); rendreSauvegarde();
+    document.getElementById("detailEntretien").style.display="none";
+    toast("Données effacées.");
+  }
+};
+
+/* ---------- Init ---------- */
+rendreListe(); rendreGuide(); rendreAnalyse(); rendreSauvegarde(); majChrono();
+if(!etat.interviews.length){
+  document.getElementById("listeEntretiens").innerHTML =
+    '<div class="liste-vide">Bienvenue.<br>Créez vos deux entretiens : une infirmière avec environ un an d\'expérience, une avec au moins cinq ans.</div>';
+}
+if("serviceWorker" in navigator){ navigator.serviceWorker.register("./sw.js").catch(()=>{}); }
+</script>
+</body>
+</html>
